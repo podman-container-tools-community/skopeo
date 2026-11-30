@@ -316,10 +316,10 @@ Conventions:
   for the images on `ghcr.io` and publishes the release only when those are pushed.
   Image tags: `vX.Y.Z` and `vX.Y.Z-immutable` always, `vX.Y` for the newest release of a
   minor, `vX` for the newest release of a major and `latest` for the newest upstream
-  release, all by version. The `latest` rule also makes a release GitHub's latest. Both are decided right before they are applied
-  (`hack/build-image.sh` before the push, the `publish` job before publishing), never at
-  the start of a run: a run still going when upstream releases a newer version must not
-  move them back to its own.
+  release, all by version. The `latest` rule also makes a release GitHub's latest. Both
+  are decided right before they are applied (`hack/build-image.sh` before the push, the
+  `publish` job before publishing), never at the start of a run: a run still going when
+  upstream releases a newer version must not move them back to its own.
   `vX.Y.Z-immutable` is pushed only by the release itself and never moves: it is a copy
   of the signed manifest list, made after the signature, so a retried run finds a signed
   tag and keeps it.
