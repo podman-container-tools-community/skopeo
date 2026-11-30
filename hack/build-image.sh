@@ -4,8 +4,9 @@
 #   hack/build-image.sh --push <dist dir|release dir> <image>
 # <dist dir> is goreleaser's dist/ (binaries in <name>_linux_<arch>_*/); a <release dir>
 # holds a release's <name>_<version>_linux_<arch>.tar.gz archives instead (rebuild.yaml).
-# The build context is linux/<arch>/<binary> plus packaging/image/. Every architecture
-# found is built (no emulation needed); --load loads the host's as <local tag>.
+# The build context is linux/<arch>/<binary>, sbom/linux/<arch>/ and packaging/image/.
+# Every architecture found is built (no emulation needed); --load loads the host's as
+# <local tag>.
 # --push pushes all of them to <image> with the tags for VERSION: vX.Y.Z, vX.Y if it is
 # the newest upstream release of its minor, vX and latest if it is the newest upstream
 # release (hack/upstream-releases.sh, asked right before the push), then signs the
@@ -165,6 +166,7 @@ case "${mode}" in
       exit 1
     fi
   fi
+  # Expose the exact pushed manifest-list digest for GitHub provenance.
   if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
     echo "digest=${digest}" >>"${GITHUB_OUTPUT}"
   fi
