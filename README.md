@@ -37,29 +37,17 @@ fills that gap with:
 
 ## Install
 
-### apt and dnf
+### Packages (apt, dnf, rpm)
 
 The packages are published through the
 [distribution](https://github.com/podman-container-tools-community/distribution)
 repository: APT and RPM repositories for skopeo, buildah and podman that keep every
 release installable. Its `README.md` has the setup for Debian, Ubuntu, Fedora and RHEL,
-how to install an older release and how to switch back to the distribution's package.
+how to install an older release, how to install a single `.rpm` without a repository
+(openSUSE and others) and how to switch back to the distribution's package.
 
 The packages use epoch 2, so `apt upgrade` and `dnf upgrade` do not switch back to the
 distribution's skopeo.
-
-### rpm without a repository (openSUSE and others)
-
-Download the package from the release, check its signature (`dnf install` and
-`zypper install` do not check local files) and install it:
-
-```sh
-sudo rpm --import https://podman-container-tools-community.github.io/distribution/gpg.asc
-rpm -K skopeo-1.25.2-1.x86_64.rpm
-sudo dnf install ./skopeo-1.25.2-1.x86_64.rpm      # or: sudo zypper install ./skopeo-1.25.2-1.x86_64.rpm
-```
-
-`rpm -K` has to report `signatures OK`.
 
 The deb and rpm packages are signed with the GPG key that the distribution repository
 publishes ([`packaging/gpg.asc`](https://github.com/podman-container-tools-community/distribution/blob/main/packaging/gpg.asc),
