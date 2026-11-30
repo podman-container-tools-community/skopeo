@@ -126,14 +126,14 @@ nfpms:
     # policy.json is required: without it every skopeo command that reads an image
     # fails ("open /etc/containers/policy.json: no such file or directory"), and
     # --no-install-recommends (common in CI images) would skip a Recommends. Debian and
-    # Ubuntu ship it in golang-github-containers-common.
+    # Ubuntu ship it in golang-github-containers-common, openSUSE in libcontainers-common.
     overrides:
       deb:
         dependencies:
           - golang-github-containers-common | containers-common
       rpm:
         dependencies:
-          - containers-common
+          - (containers-common or libcontainers-common)
     mtime: "{{ .CommitDate }}"
 
 checksum:
@@ -154,7 +154,7 @@ signs:
     artifacts: checksum
 
 release:
-  # Published by release.yaml once the apt repository files are uploaded.
+  # Published by release.yaml once the images are pushed.
   draft: true
   replace_existing_draft: true
   # The checkout's origin is upstream; releases go to this repository instead.

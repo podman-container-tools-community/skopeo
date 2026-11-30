@@ -37,44 +37,34 @@ fills that gap with:
 
 ## Install
 
-### apt (Debian, Ubuntu)
+### apt and dnf
 
-The apt repository follows upstream's latest release. It needs apt 2.3.10 or newer
-(Debian 12, Ubuntu 22.04 and later) for the inline key in the sources file:
+The packages are published through the
+[distribution](https://github.com/podman-container-tools-community/distribution)
+repository: APT and RPM repositories for skopeo, buildah and podman that keep every
+release installable. Its `README.md` has the setup for Debian, Ubuntu, Fedora and RHEL,
+how to install an older release and how to switch back to the distribution's package.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/podman-container-tools-community/skopeo/main/packaging/apt/skopeo.sources |
-  sudo tee /etc/apt/sources.list.d/skopeo.sources
-sudo apt update
-sudo apt install skopeo
-```
+The packages use epoch 2, so `apt upgrade` and `dnf upgrade` do not switch back to the
+distribution's skopeo.
 
-The repository only serves the newest release: after a new upstream release, the `.deb`
-URLs in an older cached index are gone (404), so run `sudo apt update` before
-`apt install` or `apt upgrade`. To stay on one release, replace
-`releases/latest/download` in the URI with `releases/download/vX.Y.Z`.
+### rpm without a repository (openSUSE and others)
 
-The packages use epoch 2, so they stay installed when the distribution ships its own
-skopeo update. To go back to the distribution's package, remove the source and run
-`sudo apt install --allow-downgrades skopeo=<version>`.
-
-### rpm (Fedora, RHEL, openSUSE)
-
-There is no dnf repository. Download the package from the release, check its signature
-(`dnf install` does not check local files) and install it:
+Download the package from the release, check its signature (`dnf install` and
+`zypper install` do not check local files) and install it:
 
 ```sh
 sudo rpm --import https://raw.githubusercontent.com/podman-container-tools-community/skopeo/main/packaging/gpg.asc
-rpm -K skopeo-1.24.1-1.x86_64.rpm
-sudo dnf install ./skopeo-1.24.1-1.x86_64.rpm
+rpm -K skopeo-1.25.2-1.x86_64.rpm
+sudo dnf install ./skopeo-1.25.2-1.x86_64.rpm      # or: sudo zypper install ./skopeo-1.25.2-1.x86_64.rpm
 ```
 
-`rpm -K` has to report `signatures OK`. The packages use epoch 2, so `dnf upgrade` does
-not switch back to the distribution's skopeo.
+`rpm -K` has to report `signatures OK`.
 
-The deb and rpm packages and the apt repository are signed with the GPG key in
+The deb and rpm packages are signed with the GPG key in
 [`packaging/gpg.asc`](packaging/gpg.asc)
-(`59E1 335F 8162 F5DF FE1D  4DA9 7243 E2C2 DA62 80BC`).
+(`59E1 335F 8162 F5DF FE1D  4DA9 7243 E2C2 DA62 80BC`); the distribution repository signs
+its indices with the same key.
 
 ## Use the image
 
@@ -133,10 +123,12 @@ compiled:
   listed in `static-libraries.spdx.json`, which is in the archive and in the image under
   `/usr/share/sbom/skopeo/`, and merged into both SBOMs. The image's SBOM:
   `docker buildx imagetools inspect ghcr.io/podman-container-tools-community/skopeo:latest --format '{{ json .SBOM }}'`.
-- The apt repository metadata (`InRelease`) and the rpm packages are additionally signed
-  with a GPG key, because apt and rpm cannot verify sigstore signatures; apt verifies
-  the deb packages through the checksums in the signed `InRelease`. The key is kept in
-  this repository's secrets and used only by the release workflow.
+- The deb and rpm packages and the indices of the
+  [distribution](https://github.com/podman-container-tools-community/distribution)
+  repository are additionally signed with a GPG key, because apt and rpm cannot verify
+  sigstore signatures; apt verifies the deb packages through the checksums in the signed
+  `InRelease`. The key is kept in the secrets of this repository and of the
+  distribution repository and used only by their release and publish workflows.
 - Every release is built with the newest stable Go, not the minimum in upstream's
   `go.mod` (exceptions are listed in [`.github/actions/setup`](.github/actions/setup/action.yaml)).
   The Go version used is recorded in each binary (`go version -m`).
@@ -155,8 +147,9 @@ so there is no version list to maintain here.
 
 New upstream releases are picked up automatically, usually within six hours. Each
 release is built and tested ([`test/`](test)) before anything is published, then
-released here with binaries, packages, the apt repository and images on `ghcr.io`, all
-signed.
+released here with binaries, packages and images on `ghcr.io`, all signed. The
+distribution repository adds the packages to its APT and RPM indices within about two
+hours.
 
 Image tags: `vX.Y.Z` and `vX.Y.Z-immutable` always, `vX.Y` for the newest release of a
 minor, `vX` for the newest release of a major and `latest` for the newest upstream
@@ -255,17 +248,12 @@ means:
   `default-policy.json`, and the image ships it at `/etc/containers/policy.json`.
   The packages depend on the distribution's package that owns
   `/etc/containers/policy.json` (`golang-github-containers-common` on Debian and
-  Ubuntu, `containers-common` on rpm distributions), because skopeo fails without
-  it, and ship upstream's default as `/usr/share/doc/skopeo/default-policy.json`.
+  Ubuntu, `containers-common` or openSUSE's `libcontainers-common` on rpm
+  distributions), because skopeo fails without it, and ship upstream's default as `/usr/share/doc/skopeo/default-policy.json`.
 - **No commit in `skopeo --version` from 1.21 on.** Up to 1.20 the commit is set at
   link time like upstream does (`-X main.gitCommit`). Newer releases read it from Go's
   VCS build info, which a module-proxy build does not have; `go version -m` shows the
   exact module version and hash instead.
-- **The apt repository serves only the newest release.** Its sources point at
-  `releases/latest/download`, so once a new upstream release is published, the `.deb`
-  URLs in a cached index return 404 until `sudo apt update` runs (see
-  [apt](#apt-debian-ubuntu)). This is by design; there is no package pool with older
-  releases.
 - **Linux only**, `amd64` and `arm64`.
 
 ## Reproduce locally
