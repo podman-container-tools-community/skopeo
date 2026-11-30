@@ -37,21 +37,10 @@ fills that gap with:
 
 ## Install
 
-### Packages (apt, dnf, rpm)
+### Packages
 
 The packages are published through the
-[distribution](https://github.com/podman-container-tools-community/distribution)
-repository: APT and RPM repositories for skopeo, buildah and podman that keep every
-release installable. Its `README.md` has the setup for Debian, Ubuntu, Fedora and RHEL,
-how to install an older release, how to install a single `.rpm` without a repository
-(openSUSE and others) and how to switch back to the distribution's package.
-
-The packages use epoch 2, so `apt upgrade` and `dnf upgrade` do not switch back to the
-distribution's skopeo.
-
-The deb and rpm packages are signed with the GPG key that the distribution repository
-publishes ([`packaging/gpg.asc`](https://github.com/podman-container-tools-community/distribution/blob/main/packaging/gpg.asc),
-`59E1 335F 8162 F5DF FE1D  4DA9 7243 E2C2 DA62 80BC`) and that signs its indices too.
+[distribution](https://github.com/podman-container-tools-community/distribution) repository.
 
 ## Use the image
 
