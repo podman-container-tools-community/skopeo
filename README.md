@@ -76,7 +76,7 @@ Differences from `quay.io/skopeo/stable`: Alpine instead of Fedora (BusyBox `sh`
 [Limitations](#limitations)), and only `vX.Y.Z-immutable` as immutable tag. Upstream also
 has `vX-immutable` and `vX.Y-immutable`, but those are pushed once and therefore stay at
 the first release of that line. `vX.Y.Z` can be rebuilt on a newer base image, weekly
-for the newest release of the last five minors (see [Release flow](#release-flow));
+for the newest release of the last five minors and of each major (see [Release flow](#release-flow));
 `vX.Y.Z-immutable` and the digest never change.
 
 ## Trust model
@@ -136,7 +136,7 @@ commit. The release's Git tag in this repository only anchors the GitHub release
 points at the repository's first commit) and never moves.
 
 Images are rebuilt without a new release when the Alpine base image or its packages
-change: weekly for the newest release of the last five minors, and after changes to the image
+change: weekly for the newest release of the last five minors and of each major, and after changes to the image
 definition. The images and tags of older minors stay as
 they were last built. A rebuild takes the released archives, checks them against the
 cosign-signed `checksums.txt` and builds the image with the current `Dockerfile`, so the
